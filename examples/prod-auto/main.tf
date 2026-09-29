@@ -25,8 +25,8 @@ locals {
       enable_vertical_scaling       = true                                                       # Enable vertical pod autoscaling
       enable_backup                 = true                                                       # Backup plan added separately
       backup = {
-        enabled     = true
-        bucket      = "<BACKUP_BUCKET>" # See [Regional Backup Buckets](./README.md#regional-backup-buckets)
+        enabled = true
+        bucket  = "<BACKUP_BUCKET>" # See [Regional Backup Buckets](./README.md#regional-backup-buckets)
       }
       daily_maintenance_start_time = "00:00"
       monitoring = {
@@ -52,7 +52,7 @@ provider "google" {
 
 module "gke-surrealdb" {
   source  = "dvanmali/surrealdb/google"
-  version = "2.0.0-beta.2"
+  version = "2.0.0-beta.3"
 
   project_id    = local.project_id
   vpc           = local.vpc

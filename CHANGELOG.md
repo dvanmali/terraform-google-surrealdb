@@ -2,7 +2,7 @@
 
 All notable changes to this project are documented here.
 
-## [Unreleased] - 2026-09-29
+## [2.0.0-beta.3] - 2026-09-29
 
 ### Added
 
@@ -108,8 +108,9 @@ Non-breaking. Examples updated and charts work.
 - Added service account configuration and a basic deployment example.
 - Added documentation for DNS, VPC, IAM, TiDB, and SurrealDB setup.
 
-[Unreleased]: https://github.com/dvanmali/terraform-google-surrealdb/compare/v1.2.3...HEAD
-[2.0.0-beta.2]: https://github.com/dvanmali/terraform-google-surrealdb/releases/tag/2.0.0-beta.1
+[Unreleased]: https://github.com/dvanmali/terraform-google-surrealdb/compare/2.0.0-beta.3...HEAD
+[2.0.0-beta.3]: https://github.com/dvanmali/terraform-google-surrealdb/releases/tag/2.0.0-beta.3
+[2.0.0-beta.2]: https://github.com/dvanmali/terraform-google-surrealdb/releases/tag/2.0.0-beta.2
 [2.0.0-beta.1]: https://github.com/dvanmali/terraform-google-surrealdb/releases/tag/2.0.0-beta.1
 [1.2.3]: https://github.com/dvanmali/terraform-google-surrealdb/releases/tag/v1.2.3
 [1.2.2]: https://github.com/dvanmali/terraform-google-surrealdb/releases/tag/v1.2.2
