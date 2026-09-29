@@ -1,31 +1,65 @@
 apiVersion: v1
 entries:
   cluster:
-    - apiVersion: v2
-      appVersion: ""
-      created: "2026-09-23T00:00:00Z"
-      description: TiDB cluster resources with optional Prometheus monitoring and alert rules
-      name: cluster
-      type: application
-      urls:
-        - https://github.com/dvanmali/terraform-google-surrealdb/releases/download/cluster-0.1.3/cluster-0.1.3.tgz
-      version: 0.1.3
+  - apiVersion: v2
+    created: "2026-09-29T22:47:06.753424621Z"
+    description: TiDB cluster resources with optional Prometheus monitoring and alert
+      rules
+    digest: f71be51edbd6ea25e179644b04be7f6c828fce266b2cd0e22309c4174a32d8d4
+    name: cluster
+    type: application
+    urls:
+    - https://github.com/dvanmali/terraform-google-surrealdb/releases/download/cluster-0.1.4/cluster-0.1.4.tgz
+    version: 0.1.4
+  - apiVersion: v2
+    created: "2026-09-23T00:00:00Z"
+    description: TiDB cluster resources with optional Prometheus monitoring and alert
+      rules
+    name: cluster
+    type: application
+    urls:
+    - https://github.com/dvanmali/terraform-google-surrealdb/releases/download/cluster-0.1.3/cluster-0.1.3.tgz
+    version: 0.1.3
   pd-group:
-    - apiVersion: v2
-      appVersion: ""
-      created: "2026-09-23T00:00:00Z"
-      name: pd-group
-      type: application
-      urls:
-        - https://github.com/dvanmali/terraform-google-surrealdb/releases/download/pd-group-0.1.3/pd-group-0.1.3.tgz
-      version: 0.1.3
+  - apiVersion: v2
+    created: "2026-09-29T22:47:06.973910376Z"
+    digest: 6087d5540b8209c513371f630411f4b5a12fb4acab3498fc0adda16d5da7d7d4
+    name: pd-group
+    type: application
+    urls:
+    - https://github.com/dvanmali/terraform-google-surrealdb/releases/download/pd-group-0.1.4/pd-group-0.1.4.tgz
+    version: 0.1.4
+  - apiVersion: v2
+    created: "2026-09-23T00:00:00Z"
+    name: pd-group
+    type: application
+    urls:
+    - https://github.com/dvanmali/terraform-google-surrealdb/releases/download/pd-group-0.1.3/pd-group-0.1.3.tgz
+    version: 0.1.3
   tikv-group:
-    - apiVersion: v2
-      appVersion: ""
-      created: "2026-09-23T00:00:00Z"
-      name: tikv-group
-      type: application
-      urls:
-        - https://github.com/dvanmali/terraform-google-surrealdb/releases/download/tikv-group-0.1.3/tikv-group-0.1.3.tgz
-      version: 0.1.3
-generated: "2026-09-23T00:00:00Z"
+  - apiVersion: v2
+    created: "2026-09-29T22:47:07.185359285Z"
+    digest: f8f6058dab61af497c439da4147008496c3383d23f5610651a755180e3199e7c
+    name: tikv-group
+    type: application
+    urls:
+    - https://github.com/dvanmali/terraform-google-surrealdb/releases/download/tikv-group-0.1.4/tikv-group-0.1.4.tgz
+    version: 0.1.4
+  - apiVersion: v2
+    created: "2026-09-23T00:00:00Z"
+    name: tikv-group
+    type: application
+    urls:
+    - https://github.com/dvanmali/terraform-google-surrealdb/releases/download/tikv-group-0.1.3/tikv-group-0.1.3.tgz
+    version: 0.1.3
+  tikv-restore:
+  - apiVersion: v2
+    created: "2026-09-29T22:47:07.344426562Z"
+    description: One-shot TiKV raw backup restore Job
+    digest: 61bff0534b43e019471feac2f6b166b24ff5d366e75316fb4e4cc50dff605fbb
+    name: tikv-restore
+    type: application
+    urls:
+    - https://github.com/dvanmali/terraform-google-surrealdb/releases/download/tikv-restore-0.1.4/tikv-restore-0.1.4.tgz
+    version: 0.1.4
+generated: "2026-09-29T22:47:07.344436938Z"
