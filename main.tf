@@ -25,6 +25,7 @@ module "gke_clusters" {
   enable_vertical_scaling    = each.value.enable_vertical_scaling
   disable_horizontal_scaling = each.value.disable_horizontal_scaling
   enable_backup              = each.value.enable_backup
+  backup                     = each.value.backup
   enable_dns_access          = var.enable_dns_access
   enable_ip_access           = var.enable_ip_access
   enable_jump_host           = var.enable_jump_host
@@ -35,7 +36,7 @@ module "gke_clusters" {
     "00:00",
   )
   cluster_service_account_email = each.value.cluster_service_account_email
-  enable_workload_identity      = each.value.encryption_at_rest.enabled || each.value.monitoring.enabled
+  enable_workload_identity      = each.value.encryption_at_rest.enabled || each.value.monitoring.enabled || each.value.backup.enabled
   encryption_at_rest            = each.value.encryption_at_rest
   monitoring = merge(each.value.monitoring, {
     service_account_email = local.monitoring_enabled ? google_service_account.monitoring[0].email : null

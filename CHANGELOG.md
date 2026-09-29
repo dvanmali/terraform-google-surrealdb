@@ -2,6 +2,14 @@
 
 All notable changes to this project are documented here.
 
+## [Unreleased] - 2026-09-29
+
+### Added
+
+- Added scheduled, encrypted TiKV raw backups to Google Cloud Storage through the cluster chart and GKE Autopilot module.
+- Added the `tikv-restore` Helm chart for restoring TiKV backups.
+- Added backup configuration, IAM wiring, outputs, and updated basic and production examples.
+
 ## [2.0.0-beta.2] - 2026-09-23
 
 Non-breaking. Examples updated and charts work.

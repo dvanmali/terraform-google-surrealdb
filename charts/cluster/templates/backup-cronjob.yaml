@@ -1,0 +1,92 @@
+{{- if .Values.backup.enabled }}
+{{- if not .Values.backup.bucket }}
+{{- fail "backup.bucket must be set when backup.enabled is true" }}
+{{- end }}
+{{- if not .Values.backup.encryption.enabled }}
+{{- fail "backup.encryption.enabled must be true when backup.enabled is true" }}
+{{- end }}
+{{- if not .Values.backup.encryption.projectId }}
+{{- fail "backup.encryption.projectId must be set when backup.enabled is true" }}
+{{- end }}
+{{- if or (and .Values.backup.start (not .Values.backup.end)) (and .Values.backup.end (not .Values.backup.start)) }}
+{{- fail "backup.start and backup.end must be set together when configuring a backup range" }}
+{{- end }}
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: {{ .Release.Name }}-backup
+spec:
+  schedule: {{ .Values.backup.schedule | quote }}
+  concurrencyPolicy: Forbid
+  successfulJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 3
+  jobTemplate:
+    spec:
+      backoffLimit: 2
+      template:
+        metadata:
+          labels:
+            app.kubernetes.io/name: br-backup
+            app.kubernetes.io/part-of: {{ .Release.Name }}
+        spec:
+          restartPolicy: OnFailure
+          serviceAccountName: {{ .Values.backup.serviceAccount.name | quote }}
+          volumes:
+          - name: tls-ca
+            secret:
+              secretName: {{ .Values.backup.tls.caSecretName | quote }}
+          - name: tls-client
+            secret:
+              secretName: {{ .Values.backup.tls.clientSecretName | quote }}
+          - name: backup-encryption
+            secret:
+              secretName: {{ .Values.backup.encryption.secretName | quote }}
+          containers:
+          - name: br
+            image: {{ printf "%s:%s" .Values.backup.image.repository .Values.backup.image.tag | quote }}
+            imagePullPolicy: {{ .Values.backup.image.pullPolicy }}
+            command:
+            - /bin/sh
+            - -ec
+            - |
+              backup_timestamp=$(date -u +%Y%m%dT%H%M%SZ)
+              for column_family in {{ join " " .Values.backup.columnFamilies }}; do
+                /br backup raw \
+                  --cf "$column_family" \
+                  --pd {{ .Values.backup.pdEndpoint | quote }} \
+                  --storage "gcs://{{ .Values.backup.bucket }}/{{ .Values.backup.clusterName }}/${backup_timestamp}/${column_family}" \
+                  {{- if .Values.backup.start }}
+                  --start {{ .Values.backup.start | quote }} \
+                  --end {{ .Values.backup.end | quote }} \
+                  {{- end }}
+                  --send-credentials-to-tikv=false \
+                  --ca /tls/ca.crt \
+                  --cert /tls/tls.crt \
+                  --key /tls/tls.key \
+                  --crypter.method {{ .Values.backup.encryption.method | quote }} \
+                  --crypter.key-file /backup-encryption/{{ .Values.backup.encryption.secretKey }} \
+                  --log-file "/tmp/backup-${column_family}.log"
+              done
+              for log_file in /tmp/backup-*.log; do
+                cat "$log_file"
+              done
+            resources:
+{{ toYaml .Values.backup.resources | nindent 14 }}
+            volumeMounts:
+            - name: tls-ca
+              mountPath: /tls/ca.crt
+              subPath: ca.crt
+              readOnly: true
+            - name: tls-client
+              mountPath: /tls/tls.crt
+              subPath: tls.crt
+              readOnly: true
+            - name: tls-client
+              mountPath: /tls/tls.key
+              subPath: tls.key
+              readOnly: true
+            - name: backup-encryption
+              mountPath: /backup-encryption/{{ .Values.backup.encryption.secretKey }}
+              subPath: {{ .Values.backup.encryption.secretKey }}
+              readOnly: true
+      {{- end }}

@@ -1,3 +1,29 @@
+backup:
+  enabled: true
+  bucket: "<BACKUP_BUCKET>"
+  clusterName: "<REGION>-1"
+  start: ""
+  end: ""
+  encryption:
+    enabled: true
+    method: aes256-ctr
+    secretName: surrealdb-backup-encryption-key
+    secretKey: key
+    projectId: "<PROJECT_ID>"
+    version: latest
+  serviceAccount:
+    create: true
+    name: gke-br-backup-<REGION>-1
+    annotations:
+      iam.gke.io/gcp-service-account: "gke-br-backup-<REGION>-1@<PROJECT_ID>.iam.gserviceaccount.com"
+  resources:
+    requests:
+      cpu: 2
+      memory: 8Gi
+    limits:
+      cpu: 4
+      memory: 16Gi
+
 tls:
   enabled: true
 

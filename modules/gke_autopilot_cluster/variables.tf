@@ -155,6 +155,20 @@ variable "enable_backup" {
   default     = false
 }
 
+variable "backup" {
+  type = object({
+    enabled                    = optional(bool, true)
+    bucket                     = optional(string)
+    service_account_id         = optional(string)
+    backup_role                = optional(string, "roles/storage.objectUser")
+    tikv_role                  = optional(string, "roles/storage.objectUser")
+    kubernetes_namespace       = optional(string, "surreal-cluster")
+    kubernetes_service_account = optional(string)
+  })
+  description = "GCS backup identity and manually managed bucket configuration. Terraform creates IAM only; the bucket must already exist."
+  default     = {}
+}
+
 variable "daily_maintenance_start_time" {
   type        = string
   nullable    = false

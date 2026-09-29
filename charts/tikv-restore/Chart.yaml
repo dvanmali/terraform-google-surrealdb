@@ -1,0 +1,5 @@
+apiVersion: v2
+name: tikv-restore
+version: 0.1.4
+type: application
+description: One-shot TiKV raw backup restore Job

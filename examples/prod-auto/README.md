@@ -23,7 +23,7 @@ The differences between basic and production autopilot are:
  
 The replica counts and resource values in the production charts are minimum recommendations for an HA deployment. For larger databases, increase the CPU and memory under `resources` and increase the data volume sizes under `volumes` in the `pd-group` and `tikv-group` charts to match the expected workload and storage requirements.
 
-### Enable managed Prometheus
+## Enable managed Prometheus
 
 The production cluster enables GKE Managed Service for Prometheus in `main.tf` and the cluster Helm values render a `PodMonitoring` resource. The monitoring Kubernetes ServiceAccount is bound to the Terraform-created Google service account through Workload Identity.
 
@@ -142,7 +142,7 @@ For a target summary, use:
 count by (job) (up)
 ```
 
-### Enable scaling
+## Enable scaling
 
 The production example leaves horizontal scaling enabled with `disable_horizontal_scaling = false` and enables vertical scaling with `enable_vertical_scaling = true` in `examples/prod-auto/main.tf`. Set `disable_horizontal_scaling = true` to disable the GKE horizontal pod autoscaling addon. Horizontal scaling keeps three SurrealDB pods running and scales up to nine based on CPU utilization; vertical scaling adjusts pod resources through GKE Autopilot.
 
@@ -170,6 +170,128 @@ h upgrade --install cert-manager jetstack/cert-manager \
   --set replicaCount=2 \
   --set webhook.replicaCount=3 \
   --set cainjector.replicaCount=2
+```
+
+## Regional backup buckets
+
+The backup buckets are intentionally created outside Terraform. Create one globally unique, regional bucket for each entry in `gke_clusters` before applying Terraform so Terraform can grant its IAM bindings to the backup and TiKV service accounts.
+
+```bash
+export PROJECT_ID=<PROJECT_ID>
+export REGION=<REGION>
+export BACKUP_BUCKET=<UNIQUE_BACKUP_BUCKET_NAME>
+export STORAGE_CLASS=NEARLINE # Use COLDLINE for disaster recovery
+export SOFT_DELETE_DURATION=7d # fully deleted after SOFT_DELETE_DURATION
+export DELETE_AFTER_DAYS=30
+
+cat > /tmp/${BACKUP_BUCKET}-lifecycle.json <<EOF
+{
+  "rule": [
+    {
+      "action": {"type": "Delete"},
+      "condition": {"age": ${DELETE_AFTER_DAYS}}
+    }
+  ]
+}
+EOF
+
+gcloud storage buckets create "gs://${BACKUP_BUCKET}" \
+  --project "$PROJECT_ID" \
+  --location "$REGION" \
+  --uniform-bucket-level-access \
+  --default-storage-class "$STORAGE_CLASS" \
+  --soft-delete-duration "$SOFT_DELETE_DURATION" \
+  --lifecycle-file "/tmp/${BACKUP_BUCKET}-lifecycle.json"
+```
+
+Use `NEARLINE` for general backups that may be accessed periodically. Use `COLDLINE` for disaster recovery backups where restores are rare. The lifecycle rule deletes backup objects after `DELETE_AFTER_DAYS`; soft delete keeps deleted objects recoverable for `SOFT_DELETE_DURATION`. For multiple regions, repeat the command with a different bucket name and associated region. Set the matching `backup.bucket` value in `main.tf` and `values.cluster.yaml`, then apply Terraform. Terraform creates the dedicated `gke-br-backup-<REGION>-1` service account, grants it object access, and grants the existing regional TiKV service account access to the bucket.
+
+```bash
+terraform apply
+terraform output backup_service_account_emails
+```
+
+Create the BR encryption secret with a 32-byte key encoded as hexadecimal, then grant the Terraform-created backup service account access to read it.
+
+```bash
+export BACKUP_SECRET=surrealdb-backup-encryption-key
+export BACKUP_GCP_SERVICE_ACCOUNT=$(terraform output -json backup_service_account_emails | \
+  jq -er --arg cluster "${REGION}-1" '.[$cluster]')
+
+openssl rand -hex 32 | gcloud secrets create "$BACKUP_SECRET" \
+  --project "$PROJECT_ID" \
+  --data-file=-
+gcloud secrets add-iam-policy-binding "$BACKUP_SECRET" \
+  --project "$PROJECT_ID" \
+  --member="serviceAccount:${BACKUP_GCP_SERVICE_ACCOUNT}" \
+  --role="roles/secretmanager.secretAccessor"
+```
+
+To rotate the key, add a new version rather than replacing the existing one:
+
+```bash
+openssl rand -hex 32 | gcloud secrets versions add "$BACKUP_SECRET" \
+  --project "$PROJECT_ID" \
+  --data-file=-
+```
+
+Replace `<BACKUP_BUCKET>`, `<REGION>`, and `<PROJECT_ID>` in `values.cluster.yaml`, then install or upgrade the cluster, PD, and TiKV charts. The cluster chart creates a daily UTC BR raw-backup CronJob for all configured TiKV column families (`backup.schedule`). Verify the backup workload and stored objects:
+
+For a regional TiKV key range, set both `backup.start` and `backup.end` in `values.cluster.yaml`. The CronJob passes them to BR as `--start` and `--end`; leave both empty to back up the complete raw key range. Configure both values together.
+
+```bash
+export NS=surreal-cluster
+kubectl get serviceaccount,cronjob,jobs -n "$NS"
+```
+
+Let's run a manual backup job.
+
+```bash
+kubectl create job cluster-backup-manual-init \
+  --from=cronjob/cluster-backup \
+  -n "$NS"
+kubectl logs -n "$NS" job/cluster-backup-manual-init
+gcloud storage ls -r "gs://${BACKUP_BUCKET}/${CLUSTER_NAME}/<BACKUP_TIMESTAMP>/**"
+```
+
+Each backup timestamp contains separate `default`, `write`, and `lock` TiKV
+column-family directories. Use a timestamp created after this multi-column-
+family backup configuration is deployed; older snapshots containing only
+`default` are not complete transactional backups for SurrealDB.
+
+To restore a raw TiKV snapshot from inside the cluster, install the one-shot
+`tikv-restore` chart. Do not deploy surrealdb chart (eg. `helm uninstall surrealdb -n $NS`)
+until the TiKV restoration job has completed. Set `BACKUP_TIMESTAMP` to the
+snapshot directory name:
+
+<!--
+```bash
+export BACKUP_TIMESTAMP=<BACKUP_TIMESTAMP>
+export RESTORE_JOB="tikv-restore-$(printf '%s' "$BACKUP_TIMESTAMP" | tr '[:upper:]' '[:lower:]')"
+helm upgrade --install tikv-restore ../../charts/tikv-restore \
+  --namespace "$NS" \
+  --values values.cluster.local.yaml \
+  --set-string backup.restore.timestamp="$BACKUP_TIMESTAMP"
+```
+-->
+```bash
+export BACKUP_TIMESTAMP=<BACKUP_TIMESTAMP>
+export RESTORE_JOB="tikv-restore-$(printf '%s' "$BACKUP_TIMESTAMP" | tr '[:upper:]' '[:lower:]')"
+helm upgrade --install tikv-restore sdb-datastore/tikv-restore \
+  --namespace "$NS" \
+  --values values.cluster.yaml \
+  --set-string backup.restore.timestamp="$BACKUP_TIMESTAMP"
+
+kubectl wait --for=condition=complete --timeout=30m \
+  "job/${RESTORE_JOB}" -n "$NS"
+kubectl logs -n "$NS" "job/${RESTORE_JOB}"
+```
+
+Each column-family restore must complete successfully and restore logs must
+report a non-zero `total-kv` for the column families containing data. Upon confirmation, feel free to delete the restore chart.
+
+```bash
+helm uninstall tikv-restore -n "$NS"
 ```
 
 ## Authors

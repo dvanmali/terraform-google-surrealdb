@@ -1,0 +1,31 @@
+backup:
+  enabled: true
+  bucket: ""
+  image:
+    repository: pingcap/br
+    tag: v8.5.8
+    pullPolicy: IfNotPresent
+  serviceAccount:
+    name: gke-br-backup
+  clusterName: sdb-datastore
+  pdEndpoint: pd-pd:2379
+  columnFamilies:
+    - default
+    - write
+    - lock
+  encryption:
+    method: aes256-ctr
+    secretName: surrealdb-backup-encryption-key
+    secretKey: key
+  tls:
+    caSecretName: sdb-tls-ca-secret
+    clientSecretName: sdb-datastore-cluster-client-secret
+  restore:
+    timestamp: ""
+  resources:
+    requests:
+      cpu: 1000m
+      memory: 2Gi
+    limits:
+      cpu: 2000m
+      memory: 4Gi

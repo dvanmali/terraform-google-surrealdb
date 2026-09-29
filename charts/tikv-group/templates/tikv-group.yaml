@@ -38,6 +38,10 @@ spec:
           vendor = "{{ .Values.encryption.kms.vendor | default "gcp_v2" }}"
           gcp = {}
       {{- end }}
+      {{- if .Values.backup.enabled }}
+        [backup]
+          gcp-v2-enable = true
+      {{- end }}
       overlay:
         pod:
           spec:

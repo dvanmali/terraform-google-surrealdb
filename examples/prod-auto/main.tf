@@ -24,7 +24,11 @@ locals {
       cluster_service_account_email = "gke-surreal-cluster@<PROJECT_ID>.iam.gserviceaccount.com" # Fill out before cluster creation (see [README](../../README.md#iam)) (can be same for all clusters)
       enable_vertical_scaling       = true                                                       # Enable vertical pod autoscaling
       enable_backup                 = true                                                       # Backup plan added separately
-      daily_maintenance_start_time  = "00:00"
+      backup = {
+        enabled     = true
+        bucket      = "<BACKUP_BUCKET>" # See [Regional Backup Buckets](./README.md#regional-backup-buckets)
+      }
+      daily_maintenance_start_time = "00:00"
       monitoring = {
         enabled = true
       }
@@ -76,4 +80,9 @@ output "encryption_at_rest_service_account_emails" {
 output "monitoring_service_account_email" {
   value       = module.gke-surrealdb.monitoring_service_account_email
   description = "Shared Google service account email used for Prometheus monitoring across all clusters"
+}
+
+output "backup_service_account_emails" {
+  value       = module.gke-surrealdb.backup_service_account_emails
+  description = "Google service account emails used by the BR backup CronJobs, keyed by GKE cluster name"
 }

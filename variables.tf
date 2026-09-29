@@ -110,21 +110,30 @@ variable "monitoring_service_account_id" {
 
 variable "gke_clusters" {
   type = map(object({
-    region                        = string
-    vpc_subnet_ip                 = string # 256 IP addresses (Reserves 10.1.0.0-10.1.0.255)
-    proxy_subnet_ip_cidr          = string # /23 CIDR Recommended
-    jump_host_zone                = optional(string, "a")
-    node_zones                    = set(string)
-    master_ipv4_cidr_block        = string
-    jump_host_ip                  = optional(string)
-    deletion_protection           = optional(bool, true)
-    enable_autopilot              = optional(bool, false)
-    enable_managed_prometheus     = optional(bool, true)
-    enable_vertical_scaling       = optional(bool, false)
-    disable_horizontal_scaling    = optional(bool, false)
-    enable_backup                 = optional(bool, false) # Recommended in prod
-    daily_maintenance_start_time  = optional(string)      # Defaults to midnight (HH:MM)
-    daily_maintenance_policy      = optional(string)      # Deprecated alias for daily_maintenance_start_time
+    region                     = string
+    vpc_subnet_ip              = string # 256 IP addresses (Reserves 10.1.0.0-10.1.0.255)
+    proxy_subnet_ip_cidr       = string # /23 CIDR Recommended
+    jump_host_zone             = optional(string, "a")
+    node_zones                 = set(string)
+    master_ipv4_cidr_block     = string
+    jump_host_ip               = optional(string)
+    deletion_protection        = optional(bool, true)
+    enable_autopilot           = optional(bool, false)
+    enable_managed_prometheus  = optional(bool, true)
+    enable_vertical_scaling    = optional(bool, false)
+    disable_horizontal_scaling = optional(bool, false)
+    enable_backup              = optional(bool, false) # Recommended in prod
+    backup = optional(object({
+      enabled                    = optional(bool, true)
+      bucket                     = optional(string)
+      service_account_id         = optional(string)
+      backup_role                = optional(string, "roles/storage.objectUser")
+      tikv_role                  = optional(string, "roles/storage.objectUser")
+      kubernetes_namespace       = optional(string, "surreal-cluster")
+      kubernetes_service_account = optional(string)
+    }), {})
+    daily_maintenance_start_time  = optional(string) # Defaults to midnight (HH:MM)
+    daily_maintenance_policy      = optional(string) # Deprecated alias for daily_maintenance_start_time
     cluster_service_account_email = optional(string)
     monitoring = optional(object({
       enabled                    = optional(bool, false)

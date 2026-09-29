@@ -1,6 +1,45 @@
 tls:
   enabled: true
 
+backup:
+  enabled: true
+  bucket: ""
+  schedule: "0 2 * * *" # Daily at 2 AM UTC
+  image:
+    repository: pingcap/br
+    tag: v8.5.8
+    pullPolicy: IfNotPresent
+  serviceAccount:
+    create: true
+    name: gke-br-backup
+    annotations:
+      iam.gke.io/gcp-service-account: ""
+  clusterName: sdb-datastore
+  pdEndpoint: pd-pd:2379
+  columnFamilies:
+    - default
+    - write
+    - lock
+  start: ""
+  end: ""
+  encryption:
+    enabled: true
+    method: aes256-ctr
+    secretName: surrealdb-backup-encryption-key
+    secretKey: key
+    projectId: ""
+    version: latest
+  tls:
+    caSecretName: sdb-tls-ca-secret
+    clientSecretName: sdb-datastore-cluster-client-secret
+  resources:
+    requests:
+      cpu: 1000m
+      memory: 2Gi
+    limits:
+      cpu: 2000m
+      memory: 4Gi
+
 serviceAccount:
   create: false
   name: tidb-encryption

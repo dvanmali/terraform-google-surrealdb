@@ -1,5 +1,9 @@
 tls:
   enabled: true
+
+backup:
+  enabled: false
+
 serviceAccount:
   create: false
   name: tidb-encryption

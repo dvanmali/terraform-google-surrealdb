@@ -17,3 +17,8 @@ output "monitoring_service_account_email" {
   value       = local.monitoring_enabled ? google_service_account.monitoring[0].email : null
   description = "Shared Google service account email used for Prometheus monitoring across all clusters"
 }
+
+output "backup_service_account_emails" {
+  value       = { for key, cluster in module.gke_clusters : key => cluster.backup_service_account_email }
+  description = "Google service account emails used by the BR backup CronJobs, keyed by GKE cluster name"
+}

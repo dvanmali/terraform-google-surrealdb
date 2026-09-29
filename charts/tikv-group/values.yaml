@@ -11,6 +11,9 @@ encryption:
     keyID: ""
     region: ""
 
+backup:
+  enabled: true
+
 replicas: 3
 
 resources:

@@ -6,6 +6,67 @@
       "type": "string",
       "enum": ["managed", "self", "disabled"]
     },
+    "backup": {
+      "type": "object",
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "schedule": { "type": "string" },
+        "image": {
+          "type": "object",
+          "properties": {
+            "repository": { "type": "string" },
+            "tag": { "type": "string" },
+            "pullPolicy": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "serviceAccount": {
+          "type": "object",
+          "properties": {
+            "create": { "type": "boolean" },
+            "name": { "type": "string" },
+            "annotations": { "type": "object" }
+          },
+          "additionalProperties": false
+        },
+        "bucket": { "type": "string" },
+        "clusterName": { "type": "string" },
+        "pdEndpoint": { "type": "string" },
+        "columnFamilies": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": ["default", "write", "lock"]
+          },
+          "minItems": 1,
+          "uniqueItems": true
+        },
+        "start": { "type": "string" },
+        "end": { "type": "string" },
+        "encryption": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "method": { "type": "string" },
+            "secretName": { "type": "string" },
+            "secretKey": { "type": "string" },
+            "projectId": { "type": "string" },
+            "version": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "tls": {
+          "type": "object",
+          "properties": {
+            "caSecretName": { "type": "string" },
+            "clientSecretName": { "type": "string" }
+          },
+          "additionalProperties": false
+        },
+        "resources": { "type": "object" }
+      },
+      "additionalProperties": false
+    },
     "monitoringServiceAccount": {
       "type": "object",
       "properties": {
