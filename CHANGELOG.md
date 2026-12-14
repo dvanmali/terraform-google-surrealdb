@@ -2,6 +2,38 @@
 
 All notable changes to this project are documented here.
 
+## [2.0.0] - 2026-12-14
+
+Marking working v2. No changes from beta.3 version. All changes from v1 are mentioned below.
+
+### Breaking Changes
+
+- TiDB operator support has been upgraded to v2.0.0. This is incompatible with the v1 operator manifests and deployments must be recreated or migrated to the v2 CRDs and chart configuration.
+- VPC subnet names now include the cluster name and are incompatable with v1.
+- `max_rate_per_endpoint` defaults to more reasonable value 100. Update value to better match your load.
+- Jump hosts are now disabled by default. Set `enable_jump_host = true` to retain jump-host resources and IAP access.
+
+### Added
+
+- Added scheduled, encrypted TiKV raw backups to Google Cloud Storage through the cluster chart and GKE Autopilot module.
+- Added the `tikv-restore` Helm chart for restoring TiKV backups.
+- Added backup configuration, IAM wiring, outputs, and updated basic and production examples.
+- Enabled private GKE control-plane DNS endpoint access by default for kubectl and Helm operations from the VPC. See [New Control Plane Access Announcement](https://cloud.google.com/blog/products/containers-kubernetes/new-dns-based-endpoint-for-the-gke-control-plane).
+- Added `enable_ip_access`, disabled by default, to explicitly control GKE control-plane IP endpoint access.
+- Added `enable_tls`, enabled by default, to control TLS between load balancer backends and SurrealDB.
+- Added monitoring alert rules across TiKV storage and SurreallDB.
+
+### Changed
+
+- Updated the README SurrealDB deployment instructions to use the repo-local Helm chart in `examples/basic/charts/surrealdb` and the bundled values file.
+- Restricted health-check and backend firewall rules to each cluster's service account where one is configured.
+- Consolidated each load balancer's backend service into a single resource aggregating all cluster NEGs, fixing name collisions and unreliable backend selection across multiple clusters.
+- Derived firewall `source_ranges` for backend traffic from each cluster's `proxy_subnet_ip_cidr` instead of a hard-coded CIDR.
+- Scoped each cluster's subnet name with its key to prevent collisions when multiple clusters share a region.
+- Scoped each cluster's zonal NEG name with its key to prevent collisions in multi-cluster deployments.
+- Added configurable utilization-based balancing for both load balancer modules while retaining support for `max_rate_per_endpoint` in RATE mode.
+- Removed the unused `vpc_auto_create_subnetworks` reference.
+
 ## [2.0.0-beta.3] - 2026-09-29
 
 ### Added
@@ -109,6 +141,7 @@ Non-breaking. Examples updated and charts work.
 - Added documentation for DNS, VPC, IAM, TiDB, and SurrealDB setup.
 
 [Unreleased]: https://github.com/dvanmali/terraform-google-surrealdb/compare/2.0.0-beta.3...HEAD
+[2.0.0]: https://github.com/dvanmali/terraform-google-surrealdb/releases/tag/2.0.0
 [2.0.0-beta.3]: https://github.com/dvanmali/terraform-google-surrealdb/releases/tag/2.0.0-beta.3
 [2.0.0-beta.2]: https://github.com/dvanmali/terraform-google-surrealdb/releases/tag/2.0.0-beta.2
 [2.0.0-beta.1]: https://github.com/dvanmali/terraform-google-surrealdb/releases/tag/2.0.0-beta.1

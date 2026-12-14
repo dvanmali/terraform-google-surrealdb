@@ -2,7 +2,9 @@
 
 [![Terraform Registry](https://img.shields.io/badge/Terraform%20Registry-844FBA?logo=terraform&logoColor=white)](https://registry.terraform.io/modules/dvanmali/surrealdb/google)
 
-A Google Kubernetes Engine Terraform deployment served on a HTTPS endpoint.
+A Google Kubernetes Engine Terraform deployment of [SurrealDB](https://surrealdb.com/) served on a HTTPS endpoint.
+
+> Setup valid for SurrealDB v1-v3. v4 support currently lacks a valid TiKV Docker image (coming soon).
 
 **Configuration Options:**
 - Single cluster or multi cluster
